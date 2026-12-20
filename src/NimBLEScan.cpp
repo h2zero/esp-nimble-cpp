@@ -72,23 +72,10 @@ void NimBLEScan::srTimerCb(ble_npl_event* event) {
 /**
  * @brief Scan constructor.
  */
-NimBLEScan::NimBLEScan()
-    : m_pCallbacks{&defaultScanCallbacks},
-      m_scanParams{
-          .itvl              = 0,                       // default interval
-          .window            = 0,                       // default window
-          .filter_policy     = BLE_HCI_SCAN_FILT_NO_WL, // no whitelist scan filter
-          .limited           = 0,                       // no limited scan
-          .passive           = 1,                       // no scan response
-          .filter_duplicates = 1,                       // filter duplicates
-# if defined(ESP_PLATFORM) && !defined(CONFIG_USING_NIMBLE_COMPONENT)
-#  if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 4, 2)
-          .disable_observer_mode = 0, // observer role enabled
-#  endif
-# endif
-      },
-      m_pTaskData{nullptr},
-      m_maxResults{0xFF} {
+NimBLEScan::NimBLEScan() {
+    m_pCallbacks                   = &defaultScanCallbacks; // ensure default callbacks are set
+    m_scanParams.passive           = 1;                     // don't actively scan for responses
+    m_scanParams.filter_duplicates = 1;                     // enable duplicate filtering
     ble_npl_time_ms_to_ticks(DEFAULT_SCAN_RESP_TIMEOUT_MS, &m_srTimeoutTicks);
 } // NimBLEScan::NimBLEScan
 
@@ -218,7 +205,8 @@ void NimBLEScan::resetWaitingTimer() {
     }
 
     if (!m_srTimerInitialized) {
-        m_srTimerInitialized = ble_npl_callout_init(&m_srTimer, nimble_port_get_dflt_eventq(), NimBLEScan::srTimerCb, nullptr) == 0;
+        m_srTimerInitialized =
+            ble_npl_callout_init(&m_srTimer, nimble_port_get_dflt_eventq(), NimBLEScan::srTimerCb, nullptr) == 0;
         if (!m_srTimerInitialized) {
             return;
         }
