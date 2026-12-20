@@ -329,7 +329,10 @@ int NimBLEAdvertising::handleGapEvent(struct ble_gap_event* event, void* arg) {
  * @return True if the data was set successfully.
  */
 bool NimBLEAdvertising::setAdvertisementData(const NimBLEAdvertisementData& data) {
-    int rc = ble_gap_adv_set_data(&data.getPayload()[0], data.getPayload().size());
+    const auto payload = data.getPayload();
+    static const uint8_t emptyPayload = 0;
+    const uint8_t* payloadData = payload.empty() ? &emptyPayload : payload.data();
+    int rc = ble_gap_adv_set_data(payloadData, payload.size());
     if (rc != 0) {
         NIMBLE_LOGE(LOG_TAG, "ble_gap_adv_set_data: %d %s", rc, NimBLEUtils::returnCodeToString(rc));
         return false;
@@ -357,7 +360,10 @@ const NimBLEAdvertisementData& NimBLEAdvertising::getAdvertisementData() {
  * If this is set without setting the advertisement data when advertising starts this may be overwritten.
  */
 bool NimBLEAdvertising::setScanResponseData(const NimBLEAdvertisementData& data) {
-    int rc = ble_gap_adv_rsp_set_data(&data.getPayload()[0], data.getPayload().size());
+    const auto payload = data.getPayload();
+    static const uint8_t emptyPayload = 0;
+    const uint8_t* payloadData = payload.empty() ? &emptyPayload : payload.data();
+    int rc = ble_gap_adv_rsp_set_data(payloadData, payload.size());
     if (rc != 0) {
         NIMBLE_LOGE(LOG_TAG, "ble_gap_adv_rsp_set_data: %d %s", rc, NimBLEUtils::returnCodeToString(rc));
         return false;
